@@ -1,0 +1,30 @@
+1. CountDownlatch 
+a thread is waiting for multiple threads to complete something. 
+2. CyclicBarrier 
+Inter-thread and await all the threads then all threads continue.
+
+import java.util.concurrent.CountDownLatch;
+/**
+ *
+ * @author leilei
+ */
+public class MyService {
+
+    private CountDownLatch down = new CountDownLatch(1);//
+    public void testMethod(){
+        try{
+            System.out.println("A");
+            down.await();//count = 0 end the waiting,continue
+            System.out.println("B");
+        }
+        catch(InterruptedException e){
+            e.printStackTrace();
+        }
+    }
+    
+    public void downMethod(){
+        System.out.println("X");
+        down.countDown();
+    }
+    
+}
