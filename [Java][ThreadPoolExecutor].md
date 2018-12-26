@@ -1,4 +1,0 @@
-1.构造线程池
-2.线程池中线程数量小于等于corePoolSize
-3.线程数大于corePoolSize并且小于maximumPoolSzie
-4.线程数量大于maximumPoolSize
