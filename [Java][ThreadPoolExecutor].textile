@@ -1,4 +1,0 @@
-# 构造线程池
-# 线程池中线程数量小于等于corePoolSize
-# 线程数大于corePoolSize并且小于maximumPoolSzie
-# 线程数量大于maximumPoolSize
