@@ -1,3 +1,5 @@
+![](https://github.com/larrystones88/Concurrency/blob/master/DataAcquisition.jpg)
+
 
 Producer Publishing Loop
 do
