@@ -3,6 +3,8 @@
 
 !https://github.com/larrystones88/Concurrency/blob/master/FrameworkDataAcq.jpg!
 
+
+
 Producer Publishing Loop
 do
     next_slot=monitor.get_next_free_slot();
