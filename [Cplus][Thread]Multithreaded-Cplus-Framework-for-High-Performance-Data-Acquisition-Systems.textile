@@ -19,3 +19,6 @@ do
 while(not EOF)
 =>
 messages_latency=max(C1T-PT,C2T-PT)
+Test Conclusion:
+1) More Slot != Low Latency
+2) C++ Boost =  Low Latency, STL is possible to achieve Low Latency
