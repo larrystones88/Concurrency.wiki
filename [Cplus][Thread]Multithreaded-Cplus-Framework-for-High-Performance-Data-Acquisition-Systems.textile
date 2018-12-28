@@ -1,6 +1,3 @@
-!https://github.com/larrystones88/Concurrency/blob/master/DataAcquisition.jpg!
-
-
 
 Producer Publishing Loop
 do
@@ -20,3 +17,5 @@ do
     else
         yield();
 while(not EOF)
+=>
+messages_latency=max(C1T-PT,C2T-PT)
