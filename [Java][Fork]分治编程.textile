@@ -1,4 +1,4 @@
-1.使用RecursiveAction分解任务
+使用RecursiveAction分解任务
 import java.util.concurrent.ForkJoinPool;
 
 /**
