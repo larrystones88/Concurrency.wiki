@@ -1,0 +1,1 @@
+SPI communication between SoC and VuC
