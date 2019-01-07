@@ -1,0 +1,7 @@
+经典条件竞争
+stack<int> s;
+if(!s.empty()){
+   int const value  = s.top();//未定义行为
+   s.pop();
+   do_something(value);
+}
