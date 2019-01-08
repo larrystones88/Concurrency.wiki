@@ -1,0 +1,47 @@
+bool flag;
+std::mutex m;
+
+void wait_for_flag()
+{
+    std::unique_lock<std::mutex> lk(m);
+    while(!flag)
+    {
+        lk.unlock();
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        lk.lock();
+    }
+}
+休眠时间过长会导致视频丢帧
+太短，没必要
+
+等待条件达成
+std::condition_variable
+std::condition_variable_any
+std::queue<data_chunck> data_queue;
+std::condition_variable data_cond;
+
+void data_preparation_thread()
+{
+    while(more_data_to_prepare())
+    {
+        data_chunck const data = prepare_data();
+        std::lock_guard<std::mutex> lk(mut);
+        data_queue.push(data);
+        data_cond.notify_one();//通知等待线程
+    }
+}
+
+void data_processing_thread()
+{
+    while(true)
+    {
+        std::unique_lock<std::mutex> lk(mut);//等待中的线程必须在等待中解锁互斥，并在处理完之后上锁
+        data_cond.wait(lk,[]{return !data_queue.empty();});//等待锁+条件
+        data_chunck data = data_queue.front();
+        data_queue.pop();
+        lk.unlock();
+        process(data);
+        if(is_last_chunk(data))
+            break;
+    }
+}
