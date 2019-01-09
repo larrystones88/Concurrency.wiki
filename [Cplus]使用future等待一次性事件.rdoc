@@ -1,0 +1,55 @@
+C++标准库将一次性事件称为期望，例如等待飞机起飞广播。等待期望期间，可以执行其他任务。
+两种期望：unique futures  std::future<> =>只能与一个制定事件关联
+        shared futures std::shared_future<>  =>与多个事件关联
+期望对象本身并不提供同步访问，当多个线程访问一个独立期望的对象时，他们必须使用互斥量或类似同步机制。
+thread执行的任务不能有返回值，如何解决？
+
+当任务的结果不急着需要的时候，启动std async
+#include <future>
+#include <iostream>
+
+int find_the_answer_to_ltuae();
+void do_other_stuff();
+
+int main()
+{
+    std::future<int> the_answer=std::async(find_the_answer_to_ltuae);
+    do_other_stuff();
+    std::out<<the_answer.get()<<std::end;
+    return 0;
+}
+
+struct X
+{
+   void foo(int,std::string const&);
+   std::string bar(std::string const&);
+};
+
+X x;
+auto f1 = std::async(&X::foo,&x,42,"hello");//p->foo(42,"hello")
+auto f2 = std::async(&X::bar, x,"goodbye");//temps.bar("goodbye")
+struct Y
+{
+   double operator()(double)
+};
+Y y;
+auto f3 = std::async(Y(),3.14);
+auto f4 = std::async(std::ref(y),2.8);
+X bar(X&);
+std::async(bar,std::ref(x));//call bar(x)
+class move_only
+{
+    move_only();
+    move_only(move_only&&);
+    move_only(move_only const&)=delete;
+    move_only& operator=(move_only&&);
+    move_only& operator=(move_only const&&) = delete;
+
+   void operator();
+}
+auto f5 = std::async(move_only());
+
+auto f6 = std::async(std::launch::async,Y(),1.2);
+auto f7 = std::async(std::launch::deferred,baz,std::ref(x));//wait() get()
+
+f7.wait();
