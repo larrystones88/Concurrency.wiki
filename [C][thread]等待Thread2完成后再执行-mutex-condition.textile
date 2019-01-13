@@ -1,3 +1,5 @@
+1.问题
+
 int mm_th_done_cb(int error_code, th_result_s* th_result, void* user_data) 
 { 
     return 0; 
@@ -20,7 +22,7 @@ int main()
     // Here I need to do something only after mm_th_done_cb() has been excuted. 
 } 
 
-
+2.C++实现 future
 #include <future> 
 int main() 
 { 
@@ -47,7 +49,7 @@ int main()
     return 0; 
 } 
 
-同步很好
+3. C 标准同步
 #include <stdio.h>
 #include <pthread.h>
 #include <stdlib.h>
@@ -60,14 +62,14 @@ int main(int argc ,char *argv[])
 {
     pthread_t t1;
     void *numWords(void *);
-    
+    void *ret;
     pthread_create(&t1,NULL,numWords,NULL);
         
     pthread_mutex_lock(&mutex);      //加锁
     pthread_cond_wait(&flag,&mutex); //等待，清除标记flag
     printf("pth 1\n");
     pthread_mutex_unlock(&mutex);    //解锁
-        
+    //pthread_join(t1,&ret);  
     return 0;
 }
  
@@ -80,7 +82,9 @@ void *numWords(void *f)
         
     return NULL;
 }
-没有同步带来的pth2阻塞问题
+
+4.没有mutex情况
+
 #include <stdio.h>
 #include <pthread.h>
 #include <stdlib.h>
@@ -106,6 +110,58 @@ void *numWords(void *f)
 {
     printf("pth 2\n")
     pthread_cond_signal(&flag); 
+        
+    return NULL;
+}
+结果： pth2 pth1
+5.没有等待，只signal；结果：pth1没有pth2
+int main(int argc ,char *argv[])
+{
+    pthread_t t1;
+    void *numWords(void *);
+    void *ret;
+    pthread_create(&t1,NULL,numWords,NULL);
+        
+    //pthread_mutex_lock(&mutex);      //加锁
+    //pthread_cond_wait(&flag,&mutex); //等待，清除标记flag
+    printf("=======>pth 1\n");
+    //pthread_mutex_unlock(&mutex);    //解锁
+    //pthread_join(t1,&ret);
+    return 0;
+}
+ 
+void *numWords(void *f)
+{       
+    pthread_mutex_lock(&mutex);
+    printf("pth 2\n");
+    pthread_mutex_unlock(&mutex);
+    pthread_cond_signal(&flag);
+        
+    return NULL;
+}
+
+6. 有等待无signal,打印完pth2等待pth1
+int main(int argc ,char *argv[])
+{
+    pthread_t t1;
+    void *numWords(void *);
+    void *ret;
+    pthread_create(&t1,NULL,numWords,NULL);
+        
+    pthread_mutex_lock(&mutex);      //加锁
+    pthread_cond_wait(&flag,&mutex); //等待，清除标记flag
+    printf("=======>pth 1\n");
+    pthread_mutex_unlock(&mutex);    //解锁
+    //pthread_join(t1,&ret);
+    return 0;
+}
+ 
+void *numWords(void *f)
+{       
+    //pthread_mutex_lock(&mutex);
+    printf("pth 2\n");
+    //pthread_mutex_unlock(&mutex);
+    //pthread_cond_signal(&flag);
         
     return NULL;
 }
