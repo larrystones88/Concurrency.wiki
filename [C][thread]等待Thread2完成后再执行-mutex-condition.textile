@@ -1,0 +1,111 @@
+int mm_th_done_cb(int error_code, th_result_s* th_result, void* user_data) 
+{ 
+    return 0; 
+} 
+
+void request() 
+{ 
+    th_request_s MyItemInfo; 
+    strncpy(MyItemInfo.origin_path, szUrl, 1024+1); 
+    MyItemInfo.orientation = 0; 
+    MyItemInfo.func = mm_th_done_cb; 
+    MyItemInfo.used_cache = 1; 
+    th_request_async(MyItemInfo); 
+} 
+
+
+int main() 
+{ 
+    request(); 
+    // Here I need to do something only after mm_th_done_cb() has been excuted. 
+} 
+
+
+#include <future> 
+int main() 
+{ 
+    request(); 
+    std::future<int> myFuture = std::async(mm_th_done_cb); 
+    //wait until mm_th_done_cb has been excuted; 
+    int result = myFuture.get(); 
+} 
+
+#include <condition_variable> 
+std::mutex mtx; 
+std::condition_variable cv; 
+int mm_th_done_cb(int error_code, th_result_s* th_result, void* user_data) 
+{ 
+    cv.notify_one(); 
+    return 0; 
+} 
+
+int main() 
+{ 
+    request(); 
+    unique_lock<std::mutex> lck(mtx); 
+    cv.wait(lck); 
+    return 0; 
+} 
+
+同步很好
+#include <stdio.h>
+#include <pthread.h>
+#include <stdlib.h>
+#include <ctype.h>
+ 
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER; //静态，解锁状态
+pthread_cond_t flag = PTHREAD_COND_INITIALIZER;    //静态，置位状态
+ 
+int main(int argc ,char *argv[])
+{
+    pthread_t t1;
+    void *numWords(void *);
+    
+    pthread_create(&t1,NULL,numWords,NULL);
+        
+    pthread_mutex_lock(&mutex);      //加锁
+    pthread_cond_wait(&flag,&mutex); //等待，清除标记flag
+    printf("pth 1\n");
+    pthread_mutex_unlock(&mutex);    //解锁
+        
+    return 0;
+}
+ 
+void *numWords(void *f)
+{       
+    pthread_mutex_lock(&mutex);
+    printf("pth 2\n");
+    pthread_mutex_unlock(&mutex);
+    pthread_cond_signal(&flag);
+        
+    return NULL;
+}
+没有同步带来的pth2阻塞问题
+#include <stdio.h>
+#include <pthread.h>
+#include <stdlib.h>
+#include <ctype.h>
+ 
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER; //解锁状态
+pthread_cond_t flag = PTHREAD_COND_INITIALIZER;    //置位状态
+ 
+int main(int argc ,char *argv[])
+{
+        pthread_t t1;
+        void *numWords(void *);
+    
+    pthread_create(&t1,NULL,numWords,NULL);
+        
+    pthread_cond_wait(&flag,&mutex); //等待，清除标记flag
+    printf("pth 1\n");
+        
+    return 0;
+}
+ 
+void *numWords(void *f)
+{
+    printf("pth 2\n")
+    pthread_cond_signal(&flag); 
+        
+    return NULL;
+}
